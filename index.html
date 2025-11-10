@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Start VWO SmartCode --> 
+<script referrerPolicy="no-referrer-when-downgrade" src="https://dev.visualwebsiteoptimizer.com/lib/34000417.js" id="vwoCode"></script> 
+<!-- End VWO SmartCode -->
+
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple SPA Example</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --muted: #6b7280;
+      --shadow: rgba(16,24,40,0.06);
+      --radius: 10px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;}
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f0f4ff 0%, var(--bg) 100%);
+      color: #111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:32px;
+    }
+    .app {
+      width: 960px;
+      max-width: 96%;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px var(--shadow);
+      padding: 24px;
+    }
+
+    header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    nav { display:flex; gap:8px; align-items:center; }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .nav-btn:hover { background: #f1f5f9; }
+    .nav-btn.active { background: var(--accent); color: white; border-color: rgba(0,0,0,0.05); }
+
+    main {
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(2,6,23,0.04);
+    }
+
+    label { display:block; margin-bottom:6px; font-weight:600; color: #111827; }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e6e9ef;
+      background: #fff;
+      box-sizing: border-box;
+    }
+    .row { display:flex; gap:12px; }
+    .col { flex:1; }
+
+    .actions { margin-top:16px; display:flex; gap:8px; }
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight:700;
+    }
+    button.ghost {
+      background: transparent;
+      border: 1px solid #e6e9ef;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor:pointer;
+    }
+
+    .muted { color: var(--muted); font-size: 14px; }
+    .error { color: #b91c1c; margin-top:8px; }
+
+    pre {
+      background:#0f172a;
+      color:#d1fae5;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      max-height:240px;
+    }
+
+    footer { margin-top:16px; text-align:right; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Simple SPA example">
+    <header>
+      <div>
+        <h1>Demo SPA — Single File</h1>
+        <div class="muted">Small example with form, headings, and History API routing</div>
+      </div>
+
+      <nav aria-label="Main">
+        <button class="nav-btn" data-link="/" id="nav-home">Home</button>
+        <button class="nav-btn" data-link="/form" id="nav-form">Form</button>
+        <button class="nav-btn" data-link="/about" id="nav-about">About</button>
+        <button class="nav-btn" data-link="/results" id="nav-results">Results</button>
+      </nav>
+    </header>
+
+    <main id="outlet" style="margin-top:18px;">
+      <!-- content gets injected here -->
+    </main>
+
+    <footer>SPA example • Uses History API (pushState / popstate)</footer>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * Simple client-side router using History API
+     *
+     * Routes supported:
+     *  - /         -> Home
+     *  - /form     -> Form page
+     *  - /about    -> About page
+     *  - /results  -> Shows form submission values
+     *
+     * Navigation updates URL with history.pushState and handles back/forward.
+     ***************************************************************************/
+
+    // --- state (very small) ---
+    const state = {
+      formData: null
+    };
+
+    // --- DOM refs ---
+    const outlet = document.getElementById('outlet');
+    const navButtons = document.querySelectorAll('.nav-btn');
+
+    // --- helper: set active nav button ---
+    function setActiveNav(path) {
+      navButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.link === path);
+      });
+    }
+
+    // --- renderers for routes ---
+    function renderHome() {
+      document.title = 'Home — Demo SPA';
+      setActiveNav('/');
+      outlet.innerHTML = `
+        <div class="card">
+          <h2>Welcome</h2>
+          <p class="muted">This is a single-file single-page application. Use the navigation buttons or your browser's back and forward buttons to move between pages. The URL will change without reloading the page.</p>
+
+          <div style="margin-top:16px;">
+            <button class="primary" id="go-to-form">Open the Form</button>
+            <button class="ghost" id="show-time">Show Current Time</button>
+          </div>
+
+          <div id="time-area" style="margin-top:12px;"></div>
+        </div>
+      `;
+
+      document.getElementById('go-to-form').addEventListener('click', () => navigate('/form'));
+      document.getElementById('show-time').addEventListener('click', () => {
+        const t = new Date().toString();
+        document.getElementById('time-area').textContent = 'Current time: ' + t;
+      });
+    }
+
+    function renderForm() {
+      document.title = 'Form — Demo SPA';
+      setActiveNav('/form');
+      outlet.innerHTML = `
+        <div class="card">
+          <h2>Sample Form</h2>
+          <p class="muted">Fill and submit. This form validates integer-only values for the "Count" field (allows negative integers). Submitting will navigate to <code>/results</code>.</p>
+
+          <form id="sample-form" novalidate>
+            <div style="display:flex; gap:12px; margin-bottom:12px;">
+              <div style="flex:1">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" placeholder="Enter your name" required />
+              </div>
+
+              <div style="width:220px">
+                <label for="count">Count (integer only)</label>
+                <input id="count" name="count" type="text" inputmode="numeric" placeholder="-5, 0, 42" required />
+                <div class="muted" style="font-size:12px; margin-top:6px;">Accepts integers only (positive or negative). No decimals.</div>
+                <div id="count-error" class="error" style="display:none"></div>
+              </div>
+            </div>
+
+            <label for="comments">Comments</label>
+            <textarea id="comments" name="comments" rows="4" placeholder="Optional comments..."></textarea>
+
+            <div class="actions">
+              <button type="submit" class="primary">Submit</button>
+              <button type="button" class="ghost" id="reset-btn">Reset</button>
+              <button type="button" class="ghost" id="to-home">Back to Home</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const form = document.getElementById('sample-form');
+      const countInput = document.getElementById('count');
+      const countError = document.getElementById('count-error');
+
+      // integer validation regex (allows negative integers, no decimals)
+      const intRegex = /^-?\d+$/;
+
+      countInput.addEventListener('input', () => {
+        countError.style.display = 'none';
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        form.reset();
+        countError.style.display = 'none';
+      });
+
+      document.getElementById('to-home').addEventListener('click', () => navigate('/'));
+
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const name = form.name.value.trim();
+        const count = form.count.value.trim();
+        const comments = form.comments.value.trim();
+
+        // basic validation
+        if (!name) {
+          alert('Name is required.');
+          return;
+        }
+        if (!count) {
+          countError.textContent = 'Count is required.';
+          countError.style.display = 'block';
+          return;
+        }
+        if (!intRegex.test(count)) {
+          countError.textContent = 'Count must be an integer (no decimals). Examples: -2, 0, 42';
+          countError.style.display = 'block';
+          return;
+        }
+
+        // persist to local state then navigate to results
+        state.formData = { name, count: parseInt(count, 10), comments, submittedAt: new Date().toISOString() };
+        navigate('/results', { replace: false });
+      });
+    }
+
+    function renderAbout() {
+      document.title = 'About — Demo SPA';
+      setActiveNav('/about');
+      outlet.innerHTML = `
+        <div class="card">
+          <h2>About This Demo</h2>
+          <p class="muted">This tiny SPA demonstrates client-side routing using the History API (pushState) so that the URL changes but the page does not fully reload. It also demonstrates form validation and state passing between routes.</p>
+
+          <h3 style="margin-top:16px;">Key features</h3>
+          <ul>
+            <li>Navigation using pushState() — clean URLs (no hash required)</li>
+            <li>Back / forward support via popstate</li>
+            <li>Form with integer validation (including negatives)</li>
+            <li>Results page that reads state stored in memory</li>
+          </ul>
+
+          <div style="margin-top:12px;">
+            <button class="primary" id="open-form-2">Open Form</button>
+            <button class="ghost" id="open-home-2">Home</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('open-form-2').addEventListener('click', () => navigate('/form'));
+      document.getElementById('open-home-2').addEventListener('click', () => navigate('/'));
+    }
+
+    function renderResults() {
+      document.title = 'Results — Demo SPA';
+      setActiveNav('/results');
+
+      // if no state (user directly visits /results), try to show message
+      if (!state.formData) {
+        outlet.innerHTML = `
+          <div class="card">
+            <h2>Results</h2>
+            <p class="muted">No submission found in this session. Please fill the form first.</p>
+            <div class="actions">
+              <button class="primary" id="go-form">Go to Form</button>
+              <button class="ghost" id="go-home">Home</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('go-form').addEventListener('click', () => navigate('/form'));
+        document.getElementById('go-home').addEventListener('click', () => navigate('/'));
+        return;
+      }
+
+      // show submitted values
+      const d = state.formData;
+      outlet.innerHTML = `
+        <div class="card">
+          <h2>Submission Results</h2>
+          <p class="muted">Below are the values submitted in this session (stored in memory).</p>
+
+          <div style="margin-top:12px;">
+            <label>Name</label>
+            <div>${escapeHtml(d.name)}</div>
+
+            <label style="margin-top:10px">Count (integer)</label>
+            <div>${d.count}</div>
+
+            <label style="margin-top:10px">Comments</label>
+            <div>${escapeHtml(d.comments || '<no comments>')}</div>
+
+            <label style="margin-top:10px">Submitted At</label>
+            <div>${d.submittedAt}</div>
+          </div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button class="primary" id="edit-form">Edit</button>
+            <button class="ghost" id="new-submit">New</button>
+            <button class="ghost" id="to-home-3">Home</button>
+          </div>
+
+          <h3 style="margin-top:18px">Raw JSON</h3>
+          <pre>${escapeHtml(JSON.stringify(d, null, 2))}</pre>
+        </div>
+      `;
+
+      document.getElementById('edit-form').addEventListener('click', () => {
+        // prefill form by setting state and navigating back to /form; when form loads it will be empty
+        // For demo we will push /form and then programmatically populate inputs via sessionStorage.
+        sessionStorage.setItem('prefill', JSON.stringify(d));
+        navigate('/form');
+      });
+      document.getElementById('new-submit').addEventListener('click', () => {
+        state.formData = null;
+        sessionStorage.removeItem('prefill');
+        navigate('/form');
+      });
+      document.getElementById('to-home-3').addEventListener('click', () => navigate('/'));
+    }
+
+    // small utility to avoid HTML injection in fields printed back to the page
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return String(str);
+      return str.replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // --- router mapping ---
+    const routes = {
+      '/': renderHome,
+      '/form': renderForm,
+      '/about': renderAbout,
+      '/results': renderResults
+    };
+
+    // navigate to a route; replace flag to optionally replace instead of push
+    function navigate(path, { replace=false } = {}) {
+      if (window.location.pathname !== path) {
+        if (replace) {
+          history.replaceState({}, '', path);
+        } else {
+          history.pushState({}, '', path);
+        }
+      }
+      routeTo(window.location.pathname);
+    }
+
+    // routeTo: render based on path; fallback to home if no route
+    function routeTo(path) {
+      const renderer = routes[path] || (() => {
+        // if unknown, show a small 404-like message but keep SPA
+        document.title = 'Not Found — Demo SPA';
+        setActiveNav(null);
+        outlet.innerHTML = `
+          <div class="card">
+            <h2>404 — Not Found</h2>
+            <p class="muted">The path <code>${escapeHtml(path)}</code> is not a recognized route in this demo.</p>
+            <div class="actions">
+              <button class="primary" id="go-home-404">Home</button>
+              <button class="ghost" id="open-form-404">Form</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('go-home-404').addEventListener('click', () => navigate('/'));
+        document.getElementById('open-form-404').addEventListener('click', () => navigate('/form'));
+      });
+      renderer();
+
+      // if rendering form and there's prefill data in sessionStorage, apply it
+      if (path === '/form') {
+        const p = sessionStorage.getItem('prefill');
+        if (p) {
+          try {
+            const data = JSON.parse(p);
+            // Wait a tick for inputs to exist
+            setTimeout(() => {
+              const form = document.getElementById('sample-form');
+              if (form) {
+                form.name.value = data.name || '';
+                form.count.value = (typeof data.count !== 'undefined') ? String(data.count) : '';
+                form.comments.value = data.comments || '';
+                // clear the stored prefill so editing twice won't keep stale
+                // (but we keep state.formData so results page still shows the submission)
+                sessionStorage.removeItem('prefill');
+              }
+            }, 30);
+          } catch (err) {
+            console.warn('prefill parse error', err);
+            sessionStorage.removeItem('prefill');
+          }
+        }
+      }
+    }
+
+    // attach nav button events
+    document.querySelectorAll('[data-link]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const path = btn.dataset.link;
+        navigate(path);
+      });
+    });
+
+    // handle browser back/forward
+    window.addEventListener('popstate', () => {
+      routeTo(window.location.pathname);
+    });
+
+    // initial route render (support direct linking)
+    // if location.pathname not in routes, routeTo will show 404 card
+    routeTo(window.location.pathname);
+  </script>
+</body>
+</html>
